@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パチンコ立ち回りカード</title>
+<meta name="claude:search" content="スマホ1画面で見られるパチンコの立ち回りカード。交換率ごとの合格ライン、スランプグラフの坂の見方、台選びから試し打ち・やめどきまでの手順、見なくていいものを1枚にまとめたチートシート。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f7,#160a0e);--card:light-dark(#fff,#241218);--ink:light-dark(#1d0a10,#fbe9ee);--mute:light-dark(#6d5059,#c6a3ad);--line:light-dark(#f0d3da,#3d2028);--red:#c8102e;--go:light-dark(#0077a8,#3fd0ff);--gobg:light-dark(#e2f6fd,#06303f);--ng:light-dark(#b00c28,#ff7088);--ngbg:light-dark(#ffe6ea,#3e0e18);--mid:light-dark(#8a5a00,#ffcf66);--midbg:light-dark(#fff3d6,#3a2a05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"M PLUS 1p","Noto Sans JP",sans-serif;margin:0;line-height:1.15}
+header{background:var(--red);color:#fff;padding:16px 16px 14px}
+header h1{font-size:clamp(22px,6.4vw,34px)}
+header p{margin:4px 0 0;font-size:14px;opacity:.92}
+main{max-width:560px;margin:0 auto;padding:12px 12px 28px;display:grid;gap:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+h2{font-size:17px;margin-bottom:8px}
+.big{font:800 17px/1.4 "M PLUS 1p",sans-serif}
+.slopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sl{border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.sl svg{width:100%;height:48px;display:block}
+.sl b{display:block;font-size:14px}
+.g{background:var(--gobg);color:var(--go)}.m{background:var(--midbg);color:var(--mid)}.n{background:var(--ngbg);color:var(--ng)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute)}
+ol{margin:0;padding-left:1.4em}li{margin:5px 0}
+li b{color:var(--red)}
+.no{display:flex;flex-wrap:wrap;gap:6px}
+.no span{background:var(--ngbg);color:var(--ng);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;text-decoration:line-through}
+.fx{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>パチンコ立ち回りカード</h1>
+<p>見るのは「坂のゆるさ」と「千円で何回転」だけ。</p>
+</header>
+<main>
+
+<section>
+<h2>① 坂のゆるい台を選ぶ</h2>
+<div class="slopes">
+<div class="sl g"><svg viewBox="0 0 100 48" aria-hidden="true"><path d="M4 10 L96 26" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>◎ ゆるい</b>選ぶ</div>
+<div class="sl m"><svg viewBox="0 0 100 48" aria-hidden="true"><path d="M4 8 L96 36" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>△ 普通</b>持ち玉なら</div>
+<div class="sl n"><svg viewBox="0 0 100 48" aria-hidden="true"><path d="M10 4 L80 46" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>× 急</b>選ばない</div>
+</div>
+<p class="fx">当たりなし300回転以上の区間で、<b>1万玉下がるまでに何回転したか</b>を見る。</p>
+</section>
+
+<section>
+<h2>② 合格ライン（1パチ・現金）</h2>
+<table><thead><tr><th>交換率</th><th>千円あたり</th><th>1万玉あたり</th></tr></thead><tbody>
+<tr><td>0.8円（125玉）</td><td class="big">85回転</td><td>850回転</td></tr>
+<tr><td>112玉（メッセ）</td><td class="big">76回転</td><td>760回転</td></tr>
+<tr><td>等価（100玉）</td><td class="big">68回転</td><td>680回転</td></tr>
+<tr><td>持ち玉（どこでも）</td><td class="big">68回転</td><td>680回転</td></tr>
+</tbody></table>
+<p class="fx">ボーダー16.9前後の機種の目安。交換率が分からなければ0.8円で考える。</p>
+</section>
+
+<section>
+<h2>③ 手順</h2>
+<ol>
+<li><b>予算</b>を決める</li>
+<li><b>交換率</b>を確認（「1パチは何玉で100円？」）</li>
+<li><b>台数の多い機種</b>を選ぶ</li>
+<li>データ表示で<b>坂のゆるい台</b>を2〜3台選ぶ</li>
+<li>1位の台を<b>千円ずつ</b>打って回転数を数える
+ <br>・1千円で合格−10回転未満 → すぐ移動
+ <br>・3千円の合計で合格 → 続行／不合格 → 次の台</li>
+<li>続行中も<b>5千円ごとに再判定</b></li>
+<li>当たったら<b>RUSH消化</b> → 持ち玉で数え直し、68回転以上なら打ち切る</li>
+<li><b>3台ダメ／予算到達</b>で帰る</li>
+</ol>
+</section>
+
+<section>
+<h2>④ 見なくていいもの</h2>
+<div class="no"><span>当たり回数</span><span>連チャン</span><span>ハマり</span><span>N字・ライン反発</span><span>波</span><span>本日最高出玉</span><span>保留の色</span></div>
+<p class="fx">遊タイム付き機種だけは「天井までの残り」も見る。</p>
+</section>
+
+</main>
+</body>
+</html>
