@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パチンコ期待値チェッカー</title>
+<meta name="claude:search" content="パチンコの台がボーダーを超えているかを判定する計算アプリ。レート・交換率・機種を選び、試し打ちの投資額と回転数、またはスランプグラフの回転数と減った玉数を入れると、回転率・ボーダー差・期待時給と打つか撤退かの結論が出る。ボーダー計算機、期待値計算ツール、回転率チェッカー。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f7,#160a0e);--card:light-dark(#ffffff,#241218);--ink:light-dark(#1d0a10,#fbe9ee);
+--mute:light-dark(#6d5059,#c6a3ad);--line:light-dark(#f0d3da,#3d2028);--red:#c8102e;--redink:light-dark(#a50d25,#ff6b82);
+--go:light-dark(#0077a8,#3fd0ff);--gobg:light-dark(#e2f6fd,#06303f);--ng:light-dark(#b00c28,#ff7088);--ngbg:light-dark(#ffe6ea,#3e0e18);
+--mid:light-dark(#8a5a00,#ffcf66);--midbg:light-dark(#fff3d6,#3a2a05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"M PLUS 1p","Noto Sans JP",sans-serif;line-height:1.1;margin:0}
+header{background:var(--red);color:#fff;padding:22px 16px 64px}
+header h1{font-size:clamp(22px,6vw,44px);font-weight:800}
+header p{margin:8px 0 0;opacity:.92;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+main.wrap{margin-top:-48px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding-bottom:40px}
+@media(min-width:900px){main.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:19px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:700}
+input,select{width:100%;font:16px "Noto Sans JP",sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans JP",sans-serif;cursor:pointer;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:-4px -4px 14px;padding:4px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;cursor:pointer}
+.btns button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+#verdict{border-radius:14px;padding:18px;margin-bottom:14px}
+#verdict.go{background:var(--gobg);color:var(--go)}#verdict.ng{background:var(--ngbg);color:var(--ng)}#verdict.na{background:var(--bg);color:var(--mute)}
+#vline{font:800 clamp(20px,4.4vw,28px)/1.25 "M PLUS 1p",sans-serif}
+#vsub{margin-top:6px;font-size:15px;color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.fig{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fig b{display:block;font:800 26px/1.1 "M PLUS 1p",sans-serif}
+.fig span{font-size:13px;color:var(--mute)}
+.gauge{position:relative;height:56px;margin:6px 0 18px}
+.track{position:absolute;left:0;right:0;top:20px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--ngbg),var(--ngbg) 50%,var(--gobg) 50%)}
+.mk{position:absolute;top:14px;width:2px;height:26px;background:var(--mute)}
+.mk i{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--mute);white-space:nowrap}
+.pin{position:absolute;top:0;transform:translateX(-50%);font:800 13px "M PLUS 1p",sans-serif;color:var(--ink);white-space:nowrap}
+.pin::after{content:"";display:block;width:14px;height:14px;margin:4px auto 0;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.p{color:var(--go);font-weight:700}td.m{color:var(--ng);font-weight:700}
+h3{font-size:16px;margin:18px 0 6px}
+ol,ul{padding-left:1.3em;margin:6px 0}li{margin:4px 0}
+.ok{color:var(--go);font-weight:700}.bad{color:var(--ng);font-weight:700}
+#log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;list-style:none;font-size:14px}
+#log{padding:0}
+.hide{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.pin{transition:left .25s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>パチンコ期待値チェッカー</h1>
+<p>回転数を入れるだけで「打つ／やめる」が分かる。見るのはボーダーと回転率だけ。</p>
+</div></header>
+
+<main class="wrap">
+<section id="side" class="card">
+<h2>条件</h2>
+<label>レート</label>
+<div class="seg" id="rateSeg"><button type="button" data-v="1">1パチ</button><button type="button" data-v="4">4パチ</button></div>
+<input type="hidden" id="rate" value="1">
+<label for="ex">交換率</label>
+<select id="ex"></select>
+<div id="exCustomBox" class="hide"><label for="exCustom">交換率（1玉あたり円）</label><input id="exCustom" type="number" step="0.01" inputmode="decimal" value="0.8"></div>
+<label for="mc">機種</label>
+<select id="mc"></select>
+<div class="row">
+<div><label for="b4">ボーダー（4円等価・250玉）</label><input id="b4" type="number" step="0.1" inputmode="decimal"></div>
+<div><label for="adj">出玉補正（%）</label><input id="adj" type="number" step="1" inputmode="numeric" value="0"></div>
+</div>
+<p class="hint" id="mcNote"></p>
+<label>今の状況</label>
+<div class="seg" id="kSeg"><button type="button" data-v="0">現金</button><button type="button" data-v="0.5">持ち玉半分</button><button type="button" data-v="1">持ち玉</button></div>
+<input type="hidden" id="k" value="0">
+<div class="row">
+<div><label for="sph">1時間の回転数</label><input id="sph" type="number" inputmode="numeric" value="180"></div>
+<div><label for="hrs">稼働時間</label><input id="hrs" type="number" inputmode="decimal" value="10"></div>
+</div>
+</section>
+
+<section class="card">
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" data-t="try">試し打ち</button>
+<button role="tab" data-t="graph">グラフから推定</button>
+<button role="tab" data-t="table">早見表</button>
+<button role="tab" data-t="guide">ホールでの手順</button>
+</div>
+
+<div data-p="try">
+<div class="row">
+<div><label for="inv" id="invL">投資額（円）</label><input id="inv" type="number" inputmode="numeric" value="3000"></div>
+<div><label for="spins">回った数（回）</label><input id="spins" type="number" inputmode="numeric" value="250"></div>
+</div>
+<div class="seg" id="unitSeg" style="margin-top:8px"><button type="button" data-v="yen">円で入力</button><button type="button" data-v="ball">玉で入力</button></div>
+<input type="hidden" id="unit" value="yen">
+<div class="btns"><button type="button" data-add="1000">＋千円</button><button type="button" data-addspin="1">回転＋1</button><button type="button" data-addspin="10">回転＋10</button><button type="button" id="reset">リセット</button></div>
+<p class="hint">千円打つごとに投資額と回転数を足していけばOK。3千円分以上で判断すると誤差が小さくなります。</p>
+</div>
+
+<div data-p="graph" class="hide">
+<p class="hint" style="margin-top:0">大当たり履歴の「スタート回数」と、その区間でグラフが下がった玉数を入れます。RUSH中の区間は入れないでください。</p>
+<div class="row">
+<div><label for="gSp">区間の回転数</label><input id="gSp" type="number" inputmode="numeric" value="573"></div>
+<div><label for="gDrop">下がった玉数</label><input id="gDrop" type="number" inputmode="numeric" value="7400"></div>
+</div>
+<label for="gGain">区間内の小当たり・2Rなどの獲得玉（なければ0）</label>
+<input id="gGain" type="number" inputmode="numeric" value="0">
+<p class="hint" id="gRule"></p>
+</div>
+
+<div id="result">
+<div id="verdict" class="na"><div id="vline">—</div><div id="vsub"></div></div>
+<div class="gauge" id="gauge"><div class="track"></div></div>
+<div class="figs" id="figs"></div>
+<h3>持ち玉比率ごと</h3>
+<div class="scroll"><table id="tK"><thead><tr><th>状況</th><th>ボーダー</th><th>差</th><th>1回転</th><th>時給</th><th>1日</th></tr></thead><tbody></tbody></table></div>
+<h3>出玉が公表値とずれた場合のボーダー</h3>
+<table id="tA"><thead><tr><th>出玉</th><th>現金</th><th>持ち玉半分</th><th>持ち玉</th></tr></thead><tbody></tbody></table>
+<div class="btns"><button type="button" class="pri" id="save">この結果を記録</button></div>
+<h3>記録</h3>
+<ul id="log"></ul>
+<p class="note">記録はこの端末のブラウザにだけ保存されます。</p>
+</div>
+
+<div data-p="table" class="hide">
+<h3 style="margin-top:0">この機種の交換率別ボーダー（千円あたり）</h3>
+<div class="scroll"><table id="tEx"><thead><tr><th>交換率</th><th>現金</th><th>持ち玉半分</th><th>持ち玉</th><th>1万玉減る間の合格回転</th></tr></thead><tbody></tbody></table></div>
+<p class="note">「1万玉減る間の合格回転」は現金の場合。スランプグラフで、当たりのない区間が1万玉下がるまでにこれ以上回っていれば合格です。</p>
+</div>
+
+<div data-p="guide" class="hide">
+<h3 style="margin-top:0">ホールでの5ステップ</h3>
+<ol>
+<li><b>交換率を聞く</b>：店員さんに「1パチは何玉で100円ですか？」。このアプリの交換率に入れる。</li>
+<li><b>機種を選ぶ</b>：同じ機種が何台もある機種が有利。1パチなら甘デジ・ライトが遊びやすい。</li>
+<li><b>グラフで2〜3台に絞る</b>：当たりのない区間で「1万玉減るのに何回転かかったか」を見る。「グラフから推定」タブで計算できる。</li>
+<li><b>千円ずつ打って数える</b>：打つ前のスタート回数を写真に撮り、千円打ったら差を入れる。</li>
+<li><b>判定</b>：GOなら続行、撤退ならすぐ次の台へ。3台ダメなら帰る。</li>
+</ol>
+<h3>見るもの・見なくていいもの</h3>
+<table class="stack"><thead><tr><th>項目</th><th>判定</th><th>理由</th></tr></thead><tbody>
+<tr><td>当たりのない区間の傾き</td><td class="p">見る</td><td>回転率そのもの</td></tr>
+<tr><td>遊タイムまでの残り回転</td><td class="p">見る</td><td>遊タイム付き機種のみ期待値に効く</td></tr>
+<tr><td>連チャン・爆発・ハマり</td><td class="m">無視</td><td>抽選は毎回独立</td></tr>
+<tr><td>N字・ライン反発・波</td><td class="m">無視</td><td>グラフの形は運の記録</td></tr>
+<tr><td>本日最高出玉</td><td class="m">無視</td><td>差玉ではないことが多い</td></tr>
+</tbody></table>
+<h3>当たったら</h3>
+<ul><li>RUSHは最後まで消化。</li><li>終わったら「今の状況」を<b>持ち玉</b>にして、持ち玉千玉ごとに数え直す。</li><li>持ち玉はボーダーが下がるので、現金で撤退の台でも続行になることがある。</li></ul>
+</div>
+<p class="note">ボーダーは解析サイトの4円等価値（1R140個前後）を換算した目安です。ホールや算出条件で±数回転ずれます。</p>
+</section>
+</main>
+
+<script>
+{
+const MACHINES=[
+["e Re:ゼロ season2",16.6,"1/349.9・ミドル"],
+["e Re:ゼロ 鬼がかり2",16.0,"1/349.9・ミドル"],
+["P Re:ゼロ 鬼がかり 199ver.",16.6,"ライトミドル"],
+["e無職転生",17.0,"1/399.6・LT"],
+["e東京喰種(W)",16.7,"1/399.9・LT"],
+["e北斗の拳11 暴凶星",16.9,"1/399.8・LT"],
+["eフィーバーもののがたり",16.9,"1/149.9・LT"],
+["eアサルトリリィ",17.0,"1/164.4・LT"],
+["e魔法少女まどか☆マギカ3 時間遡行",20.2,"1/319.9・一種二種"],
+["Pとある魔術の禁書目録2 Light PREMIUM 2000",17.9,"ライト"],
+["フィーバー彼女、お借りします LT-Light",30.2,"超デカSTART（よく回る前提）"],
+["e SAO 閃光の軌跡 99Ver.",16.1,"甘デジ"],
+["e SAO 閃光の軌跡",16.5,"ミドル"],
+["PAわんわんパラダイスCELEBRATION",15.3,"甘デジ"],
+["Pフィーバーからくりサーカス2 Light",16.3,"ライト"],
+["P CYBORG009 LT99ver.",16.5,"甘デジ"],
+["e範馬刃牙 199ver.",16.5,"ライトミドル"],
+["e東京リベンジャーズ",16.5,"ミドル"],
+["e東京リベンジャーズ 聖夜決戦編",16.8,"ミドル"],
+["ぱちんこ シン・エヴァンゲリオン PREMIUM MODEL",16.5,"ミドル"],
+["ぱちんこ シン・エヴァンゲリオン Type レイ",17.1,""],
+["ぱちんこ シン・エヴァンゲリオン 129 LT ver.",17.4,"ライトミドル"],
+["eフィーバーキン肉マン",16.6,"ミドル"],
+["e エヴァンゲリオン 〜はじまりの記憶〜",16.7,"ミドル"],
+["新世紀エヴァンゲリオン〜未来への咆哮〜",17.8,"ミドル"],
+["P新世紀エヴァンゲリオン〜未来への咆哮〜 SPECIAL",17.5,""],
+["P新世紀エヴァンゲリオン〜未来への咆哮〜 PREMIUM",17.3,""],
+["eワールドダイスター",16.7,"ミドル"],
+["P北斗の拳 強敵 LT",16.7,""],
+["e EDENS ZERO 究極LT",16.8,""],
+["e 七つの大罪3",16.8,""],
+["Pフィーバーパワフル",16.8,""],
+["Pデビルマン黄金黙示録",16.9,""],
+["eアクセル・ワールド",16.9,""],
+["eカケグルイ 7500ver",16.9,""],
+["P 魔法少女まどか☆マギカ3 キュゥべえver.",16.9,"甘デジ"],
+["Pフィーバー炎炎ノ消防隊 Light",16.9,"ライト"],
+["Pルパン三世 77Sweet",16.9,"甘デジ"],
+["e バイオハザード6",17.0,""],
+["Pフィーバー ガンダムユニコーン再来 129ver.",17.0,"ライトミドル"],
+["P宇宙戦艦ヤマト2202 LIGHT",17.0,"ライト"],
+["eぱちんこ押忍！番長 漢の頂",17.1,""],
+["e転生したらスライムだった件2",17.1,""],
+["P 防振り 極振り129ver",17.1,"ライトミドル"],
+["P アズールレーン 79ver.",17.1,"甘デジ"],
+["e結城友奈は勇者である 極限7500",17.2,""],
+["e牙狼12 黄金騎士極限",17.2,""],
+["eガールズ＆パンツァー 最終章 159ver.",17.2,"ライトミドル"],
+["e吉宗 極乗3000ver.",17.2,""],
+["Pネオモンスターハウス99Ver.",17.2,"甘デジ"],
+["e 化物語 鬼99ver.",17.3,"甘デジ"],
+["PA戦国乙女レジェンドバトル ときめき89",17.3,"甘デジ"],
+["Pクイーンズブレイド4 ナナエル",17.4,""],
+["eリング 最恐領域",17.4,""],
+["P 冬のソナタ SWEET",17.4,"甘デジ"],
+["P にゃんこ大戦争 多様性のネコ",17.5,""],
+["e冥妃転生",17.6,""],
+["P 俺の妹 スキップ159ver.",17.6,"ライトミドル"],
+["Pフィーバー戦姫絶唱シンフォギア4 LT-Light",17.7,"ライト"],
+["PA花の慶次 裂 99ver.",17.7,"甘デジ"],
+["PA激デジ 笑ゥせぇるすまん",17.7,"甘デジ"],
+["Pコードギアス ライトver.",17.8,"ライト"],
+["PフィーバークィーンⅡ 30th",17.9,""],
+["P銀河鉄道999 1/100ver.",18.0,"甘デジ"],
+["PA乗物娘 2nd 59ver.",18.0,"甘デジ"],
+["PAナナシー お江戸77ver.",18.1,"甘デジ"],
+["P真・花の慶次3 99ver.",18.1,"甘デジ"],
+["PA乗物娘77ver.",18.2,"甘デジ"],
+["P中森明菜 BLACK DIVA楽",18.3,"甘デジ"],
+["P sin 七つの大罪 強甘 2400",18.4,"甘デジ"],
+["e 乃木坂46 Ⅱ SWEET",18.9,"甘デジ"],
+["PA野生の王国 GO 99ver.",19.2,"甘デジ"],
+["PA このすば このゆる甘99",19.3,"甘デジ"],
+["PA激デジ ジューシーハニー3",19.6,"甘デジ"],
+["PA戦国乙女7 ときめき78",20.1,"甘デジ"],
+["PA CYBORG009 N-X1",20.5,"甘デジ"],
+["e女神のカフェテラス",27.4,"デカスタ系（よく回る前提）"],
+["デカスタPシュタインズ・ゲート ゼロ",29.5,"デカスタ（よく回る前提）"],
+["P 犬夜叉3.0 大入り 甘SPEC",29.7,"よく回る前提"],
+["e ゴジラ対エヴァンゲリオン2 超デカゴールド",29.9,"超デカ（よく回る前提）"],
+["eゾン100",30.4,"よく回る前提"],
+["デカスタP戦国無双",30.5,"デカスタ（よく回る前提）"],
+["e地獄少女7500Ver.",32.9,"よく回る前提"],
+["P大海物語5",17.7,"海"],["P大海物語5 ブラック",17.9,"海"],["PAスーパー海物語IN地中海2",17.8,"海"],
+["PA大海物語5 Withアグネス・ラム",18.3,"海"],["Pスーパー海物語IN沖縄6",17.6,"海"],["PAスーパー海物語IN沖縄6 Withえなこ",17.3,"海"],
+["PA海物語3R3",17.8,"海"],["Pちょいパチ海物語3R2",19.4,"海"],["PA大海物語5ブラックLT99ver.",16.8,"海"],
+["自分で入力",null,"ボーダー欄に4円等価の値を入れてください"]];
+const EX={1:[["等価（100玉で100円）",1],["105玉で100円",100/105],["110玉で100円",100/110],["112玉で100円",100/112],["120玉で100円",100/120],["125玉で100円（0.8円）",.8],["自分で入力",0]],
+4:[["等価（25玉）",4],["26玉",1000/260],["27.5玉",1000/275],["28玉（3.57円）",1000/280],["30玉（3.33円）",1000/300],["33玉（3.03円）",1000/330],["40玉（2.5円）",2.5],["自分で入力",0]]};
+const $=i=>document.getElementById(i),num=i=>parseFloat($(i).value);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KS=[["現金",0],["持ち玉半分",.5],["持ち玉",1]];
+const yen=v=>(v>=0?"+":"−")+Math.abs(Math.round(v)).toLocaleString()+"円";
+const sg=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1);
+let tab="try";
+const store={get(k,d){try{const v=localStorage.getItem("pev_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pev_"+k,JSON.stringify(v))}catch(e){}}};
+
+$("mc").innerHTML=MACHINES.map((m,i)=>`<option value="${i}">${esc(m[0])}${m[1]?"（"+m[1]+"）":""}</option>`).join("");
+function fillEx(){const r=$("rate").value;const keep=$("ex").value;$("ex").innerHTML=EX[r].map((e,i)=>`<option value="${i}">${esc(e[0])}</option>`).join("");
+ $("ex").value=EX[r][keep]?keep:(r==="1"?"5":"0");}
+function seg(id,hid){const s=$(id);s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===$(hid).value));}
+function setSeg(id,hid,v){$(hid).value=v;seg(id,hid);}
+
+function cond(){const r=$("rate").value,L=r==="1"?1000:250;const e=EX[r][+$("ex").value]||EX[r][0];
+ let x=e[1];if(!x){x=num("exCustom")||(r==="1"?.8:4);}
+ const B=num("b4")||16.7,adj=(num("adj")||0)/100;return{r,L,x,exName:e[1]?e[0]:x.toFixed(2)+"円",B:B/(1+adj),B0:B,k:+$("k").value,h:num("sph")||180,H:num("hrs")||10};}
+const border=(c,k,B)=>((1-k)*1000+k*c.L*c.x)*(B??c.B)/(250*c.x);
+const ev=(c,k,R)=>250/c.B*c.x-((1-k)*1000/R+k*c.L*c.x/R);
+function exLabel(c){const r=c.r==="1"?"1パチ":"4パチ";const eq=c.r==="1"?Math.abs(c.x-1)<1e-6:Math.abs(c.x-4)<1e-6;
+ return r+"・"+(eq?"等価交換":(c.x).toFixed(2).replace(/0$/,"")+"円交換");}
+
+function curR(c){
+ if(tab==="graph"){const sp=num("gSp"),used=(num("gDrop")||0)+(num("gGain")||0);return sp>0&&used>0?sp/used*c.L:NaN;}
+ const v=num("inv"),sp=num("spins");if(!(v>0&&sp>0))return NaN;
+ return $("unit").value==="ball"?sp/v*c.L:sp/(v/1000);}
+
+function render(){
+ const c=cond();$("exCustomBox").classList.toggle("hide",!!(EX[c.r][+$("ex").value]||[])[1]);
+ $("invL").textContent=$("unit").value==="ball"?"使った玉（玉）":"投資額（円）";
+ const R=curR(c),bk=border(c,c.k);
+ const per10k=border(c,0)/c.L*10000;
+ $("gRule").textContent=`目安：当たりなしで1万玉減るまでに${Math.round(per10k)}回転以上していれば、現金でも合格です。`;
+ const V=$("verdict");
+ if(!isFinite(R)){V.className="na";$("vline").textContent="数字を入れると判定します";$("vsub").textContent="";}
+ else{const e=ev(c,c.k,R),d=R-bk,go=e>=0;
+  V.className=go?"go":"ng";
+  $("vline").textContent=`【結論：${go?"GO":"撤退"}（${exLabel(c)}）】期待時給 ${yen(e*c.h)}（ボーダー${sg(d)}回転）`;
+  const small=tab==="try"&&($("unit").value==="ball"?num("inv")<3000*c.L/1000:num("inv")<3000);
+  $("vsub").textContent=(small?"まだ3千円分未満なので誤差が大きめです。もう少し数えてから判断を。":go?"ボーダーを上回っています。回転率が保てているか、数え続けましょう。":"ボーダーに届いていません。"+(c.k<1?"持ち玉ならボーダーが下がります。":"次の台を試しましょう。"));}
+ // figs
+ const e=isFinite(R)?ev(c,c.k,R):NaN;
+ $("figs").innerHTML=[[isFinite(R)?R.toFixed(1):"—","回転率（千円あたり）"],[bk.toFixed(1),"ボーダー（"+KS.find(z=>z[1]===c.k)[0]+"）"],[isFinite(e)?(e>=0?"+":"−")+Math.abs(e).toFixed(2)+"円":"—","1回転あたりの期待値"],[isFinite(e)?yen(e*c.h*c.H):"—",`1日（${c.H}時間）の期待収支`]]
+  .map(f=>`<div class="fig"><b>${f[0]}</b><span>${esc(f[1])}</span></div>`).join("");
+ // gauge
+ const bs=KS.map(k=>border(c,k[1])),lo=Math.min(...bs,isFinite(R)?R:Infinity)*.9,hi=Math.max(...bs,isFinite(R)?R:0)*1.1,pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+ const g=$("gauge");g.innerHTML=`<div class="track" style="background:linear-gradient(90deg,var(--ngbg) ${pos(bk)}%,var(--gobg) ${pos(bk)}%)"></div>`+
+  KS.map((k,i)=>`<div class="mk" style="left:${pos(bs[i])}%"><i>${k[0]} ${bs[i].toFixed(0)}</i></div>`).join("")+
+  (isFinite(R)?`<div class="pin" style="left:${pos(R)}%">今 ${R.toFixed(1)}</div>`:"");
+ // tables
+ $("tK").tBodies[0].innerHTML=KS.map(([n,k])=>{const b=border(c,k);if(!isFinite(R))return`<tr><td>${n}</td><td>${b.toFixed(1)}</td><td></td><td></td><td></td><td></td></tr>`;
+  const v=ev(c,k,R),cl=v>=0?"p":"m";return`<tr><td>${n}</td><td>${b.toFixed(1)}</td><td class="${cl}">${sg(R-b)}</td><td class="${cl}">${(v>=0?"+":"−")+Math.abs(v).toFixed(2)}円</td><td class="${cl}">${yen(v*c.h)}</td><td class="${cl}">${yen(v*c.h*c.H)}</td></tr>`}).join("");
+ $("tA").tBodies[0].innerHTML=[-10,-5,0,5,10].map(a=>`<tr><td>${a>0?"+":""}${a}%</td>${KS.map(k=>`<td>${border(c,k[1],c.B0/(1+((num("adj")||0)+a)/100)).toFixed(1)}</td>`).join("")}</tr>`).join("");
+ $("tEx").tBodies[0].innerHTML=EX[c.r].filter(e=>e[1]).map(e=>{const cc={...c,x:e[1]};return`<tr><td>${esc(e[0])}</td>${KS.map(k=>`<td>${border(cc,k[1]).toFixed(1)}</td>`).join("")}<td>${Math.round(border(cc,0)/c.L*10000)}回転</td></tr>`}).join("");
+ const m=MACHINES[+$("mc").value];$("mcNote").textContent=m&&m[2]?m[2]:"";
+ store.set("cond",{rate:$("rate").value,ex:$("ex").value,mc:$("mc").value,b4:$("b4").value,k:$("k").value,sph:$("sph").value,hrs:$("hrs").value,exCustom:$("exCustom").value,unit:$("unit").value,tab});
+}
+
+function showTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+ document.querySelectorAll("[data-p]").forEach(p=>p.classList.toggle("hide",p.dataset.p!==t));
+ $("result").classList.toggle("hide",t==="table"||t==="guide");render();}
+
+function drawLog(){const L=store.get("log",[]);$("log").innerHTML=L.length?L.map(l=>`<li><span>${esc(l.d)} ${esc(l.m)}<br><small>${esc(l.c)}</small></span><b class="${l.go?"ok":"bad"}">${esc(l.r)}回 ${l.go?"GO":"撤退"}</b></li>`).join(""):'<li><span>まだ記録はありません</span></li>';}
+
+// events
+$("rateSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("rateSeg","rate",b.dataset.v);$("ex").value=b.dataset.v==="1"?"5":"0";fillEx();render();});
+$("kSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("kSeg","k",b.dataset.v);render();});
+$("unitSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("unitSeg","unit",b.dataset.v);render();});
+$("mc").addEventListener("change",()=>{const m=MACHINES[+$("mc").value];if(m[1])$("b4").value=m[1];render();});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.t);});
+document.addEventListener("input",render);document.addEventListener("change",render);
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const c=cond();$("inv").value=(num("inv")||0)+($("unit").value==="ball"?c.L:1000);render();}));
+document.querySelectorAll("[data-addspin]").forEach(b=>b.addEventListener("click",()=>{$("spins").value=(num("spins")||0)+ +b.dataset.addspin;render();}));
+$("reset").addEventListener("click",()=>{$("inv").value=0;$("spins").value=0;render();});
+$("save").addEventListener("click",()=>{const c=cond(),R=curR(c);if(!isFinite(R))return;const e=ev(c,c.k,R),d=new Date();
+ const L=store.get("log",[]);L.unshift({d:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`,m:MACHINES[+$("mc").value][0],c:`${exLabel(c)}・${KS.find(z=>z[1]===c.k)[0]}・時給${yen(e*c.h)}`,r:R.toFixed(1),go:e>=0});
+ store.set("log",L.slice(0,50));drawLog();});
+
+// init
+const s=store.get("cond",{});
+$("rate").value=s.rate||"1";fillEx();if(s.ex!=null&&EX[$("rate").value][s.ex])$("ex").value=s.ex;
+$("mc").value=s.mc!=null?s.mc:"0";$("b4").value=s.b4||MACHINES[+$("mc").value][1]||16.7;
+["k","sph","hrs","exCustom","unit"].forEach(k=>{if(s[k]!=null)$(k).value=s[k];});
+seg("rateSeg","rate");seg("kSeg","k");seg("unitSeg","unit");drawLog();showTab(s.tab&&s.tab!=="guide"&&s.tab!=="table"?s.tab:"try");
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
