@@ -32,6 +32,13 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 li b{color:var(--red)}
 .no{display:flex;flex-wrap:wrap;gap:6px}
 .no span{background:var(--ngbg);color:var(--ng);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;text-decoration:line-through}
+.first{border:2px solid var(--red)}
+.step{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;margin:6px 0}
+.step i{font-style:normal;background:var(--red);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font:800 14px "M PLUS 1p",sans-serif}
+.calc{background:var(--gobg);color:var(--go);border-radius:10px;padding:8px 10px;font-weight:700;margin:8px 0 0;text-align:center}
+.warn{display:grid;gap:8px}
+.warn div{background:var(--midbg);border-radius:10px;padding:8px 10px}
+.warn .t{color:var(--mid);display:block;font-weight:700}
 .fx{font-size:13px;color:var(--mute);margin:6px 0 0}
 </style>
 </head>
@@ -42,6 +49,16 @@ li b{color:var(--red)}
 </header>
 <main>
 
+<section class="first">
+<h2>⓪ 最初の1回はこれだけ</h2>
+<div class="step"><i>1</i><div><b>交換率</b>を確認（レシートでもOK）</div></div>
+<div class="step"><i>2</i><div>アプリで「店舗：<b>メッセ笹塚</b>」を選ぶ</div></div>
+<div class="step"><i>3</i><div><b>わんわんパラダイス</b>か<b>ガンダムSEED</b>の台の、グラフと履歴を<b>写真に撮る</b></div></div>
+<div class="step"><i>4</i><div>1台を<b>千円だけ</b>打って回転数を数える</div></div>
+<div class="step"><i>5</i><div>写真と回転数を<b>Claudeに送る</b> → 一緒に判定</div></div>
+<p class="fx">最初は自分で全部判断しなくて大丈夫。慣れれば見ただけで分かるようになる。</p>
+</section>
+
 <section>
 <h2>① 坂のゆるい台を選ぶ</h2>
 <div class="slopes">
@@ -50,6 +67,12 @@ li b{color:var(--red)}
 <div class="sl n"><svg viewBox="0 0 100 48" aria-hidden="true"><path d="M10 4 L80 46" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>× 急</b>選ばない</div>
 </div>
 <p class="fx">当たりなし300回転以上の区間で、<b>1万玉下がるまでに何回転したか</b>を見る。</p>
+<div class="step"><i>a</i><div>履歴で<b>スタート300以上</b>の区間を探す</div></div>
+<div class="step"><i>b</i><div>グラフでその区間の<b>下り坂</b>を見つける（途中で上がらない線）</div></div>
+<div class="step"><i>c</i><div>坂の<b>上の端 − 下の端</b>＝減った玉</div></div>
+<div class="step"><i>d</i><div>アプリ「グラフから推定」に<b>回転数と減った玉</b>を入れる</div></div>
+<div class="calc">例：573回転で7,400玉減った → 1万玉あたり約774回転</div>
+<p class="fx">途中に小当たりがあれば、その獲得玉を減った玉に足す。RUSH中の区間は使わない。</p>
 </section>
 
 <section>
@@ -74,7 +97,7 @@ li b{color:var(--red)}
  <br>・1千円で合格−10回転未満 → すぐ移動
  <br>・3千円の合計で合格 → 続行／不合格 → 次の台</li>
 <li>続行中も<b>5千円ごとに再判定</b></li>
-<li>当たったら<b>RUSH消化</b> → 持ち玉で数え直し、68回転以上なら打ち切る</li>
+<li>当たったら<b>RUSH消化</b> → 持ち玉で数え直し、68回転以上なら持ち玉で続行</li>
 <li><b>3台ダメ／予算到達</b>で帰る</li>
 </ol>
 </section>
@@ -83,6 +106,14 @@ li b{color:var(--red)}
 <h2>④ 見なくていいもの</h2>
 <div class="no"><span>当たり回数</span><span>連チャン</span><span>ハマり</span><span>N字・ライン反発</span><span>波</span><span>本日最高出玉</span><span>保留の色</span></div>
 <p class="fx">遊タイム付き機種だけは「天井までの残り」も見る。</p>
+</section>
+
+<section>
+<h2>⑤ 知っておくこと</h2>
+<div class="warn">
+<div><span class="t">合格台が無い日もある</span>メッセは千円60回転前後の台が多い。3台ダメなら<b>打たずに帰る</b>のが正解。</div>
+<div><span class="t">正しく打っても負ける日はある</span>期待値は平均の話。10回、20回と続けてプラスに寄っていく。</div>
+</div>
 </section>
 
 </main>
