@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>パチンコ期待値チェッカー</title>
-<meta name="claude:search" content="パチンコの台がボーダーを超えているかを判定する計算アプリ。レート・交換率・機種を選び、試し打ちの投資額と回転数、またはスランプグラフの回転数と減った玉数を入れると、回転率・ボーダー差・期待時給と打つか撤退かの結論が出る。ボーダー計算機、期待値計算ツール、回転率チェッカー。">
+<meta name="claude:search" content="パチンコの台がボーダーを超えているかを判定する計算アプリ。店舗・レート・交換率・機種を選び、試し打ちの投資額と回転数、またはスランプグラフの回転数と減った玉数を入れると、回転率・ボーダー差・期待時給と打つか撤退かの結論が出る。ボーダー計算機、期待値計算ツール、回転率チェッカー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap">
 <style>
@@ -86,6 +86,9 @@ pre,.scroll{overflow-x:auto}
 <label for="ex">交換率</label>
 <select id="ex"></select>
 <div id="exCustomBox" class="hide"><label for="exCustom">交換率（1玉あたり円）</label><input id="exCustom" type="number" step="0.01" inputmode="decimal" value="0.8"></div>
+<label for="st">店舗</label>
+<select id="st"><option value="all">すべての機種</option><option value="messe">メッセ笹塚</option><option value="123">123笹塚</option></select>
+<p class="hint" id="stNote"></p>
 <label for="mc">機種</label>
 <select id="mc"></select>
 <div class="row">
@@ -266,6 +269,11 @@ const MACHINES=[
 ["PA大海物語5 Withアグネス・ラム",18.3,"海"],["Pスーパー海物語IN沖縄6",17.6,"海"],["PAスーパー海物語IN沖縄6 Withえなこ",17.3,"海"],
 ["PA海物語3R3",17.8,"海"],["Pちょいパチ海物語3R2",19.4,"海"],["PA大海物語5ブラックLT99ver.",16.8,"海"],
 ["自分で入力",null,"ボーダー欄に4円等価の値を入れてください"]];
+const MESSE=new Set(["e Re:ゼロ season2","e無職転生","e東京喰種(W)","e北斗の拳11 暴凶星","eフィーバーもののがたり","eアサルトリリィ","e魔法少女まどか☆マギカ3 時間遡行","Pとある魔術の禁書目録2 Light PREMIUM 2000","フィーバー彼女、お借りします LT-Light"]);
+const NOT123=new Set(["e Re:ゼロ 鬼がかり2","e東京喰種(W)","e北斗の拳11 暴凶星","eフィーバーもののがたり","eアサルトリリィ","フィーバー彼女、お借りします LT-Light"]);
+const ST_NOTE={all:"",messe:"写真で確認した機種のみ。1パチは112玉交換との情報あり（みんパチ掲載・要確認）。",
+ "123":"ぱちタウン掲載の1パチ設置機種。交換率は未確認なので店で確認を。"};
+const inSt=(m,st)=>m[0]==="自分で入力"||st==="all"||(st==="messe"?MESSE.has(m[0]):!NOT123.has(m[0]));
 const EX={1:[["等価（100玉で100円）",1],["105玉で100円",100/105],["110玉で100円",100/110],["112玉で100円",100/112],["120玉で100円",100/120],["125玉で100円（0.8円）",.8],["自分で入力",0]],
 4:[["等価（25玉）",4],["26玉",1000/260],["27.5玉",1000/275],["28玉（3.57円）",1000/280],["30玉（3.33円）",1000/300],["33玉（3.03円）",1000/330],["40玉（2.5円）",2.5],["自分で入力",0]]};
 const $=i=>document.getElementById(i),num=i=>parseFloat($(i).value);
@@ -276,7 +284,10 @@ const sg=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1);
 let tab="try";
 const store={get(k,d){try{const v=localStorage.getItem("pev_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pev_"+k,JSON.stringify(v))}catch(e){}}};
 
-$("mc").innerHTML=MACHINES.map((m,i)=>`<option value="${i}">${esc(m[0])}${m[1]?"（"+m[1]+"）":""}</option>`).join("");
+function fillMc(){const st=$("st").value,keep=$("mc").value;
+ $("mc").innerHTML=MACHINES.map((m,i)=>inSt(m,st)?`<option value="${i}">${esc(m[0])}${m[1]?"（"+m[1]+"）":""}</option>`:"").join("");
+ if([...$("mc").options].some(o=>o.value===keep))$("mc").value=keep;else{$("mc").selectedIndex=0;const m=MACHINES[+$("mc").value];if(m[1])$("b4").value=m[1];}
+ $("stNote").textContent=ST_NOTE[st];}
 function fillEx(){const r=$("rate").value;const keep=$("ex").value;$("ex").innerHTML=EX[r].map((e,i)=>`<option value="${i}">${esc(e[0])}</option>`).join("");
  $("ex").value=EX[r][keep]?keep:(r==="1"?"5":"0");}
 function seg(id,hid){const s=$(id);s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===$(hid).value));}
@@ -323,7 +334,7 @@ function render(){
  $("tA").tBodies[0].innerHTML=[-10,-5,0,5,10].map(a=>`<tr><td>${a>0?"+":""}${a}%</td>${KS.map(k=>`<td>${border(c,k[1],c.B0/(1+((num("adj")||0)+a)/100)).toFixed(1)}</td>`).join("")}</tr>`).join("");
  $("tEx").tBodies[0].innerHTML=EX[c.r].filter(e=>e[1]).map(e=>{const cc={...c,x:e[1]};return`<tr><td>${esc(e[0])}</td>${KS.map(k=>`<td>${border(cc,k[1]).toFixed(1)}</td>`).join("")}<td>${Math.round(border(cc,0)/c.L*10000)}回転</td></tr>`}).join("");
  const m=MACHINES[+$("mc").value];$("mcNote").textContent=m&&m[2]?m[2]:"";
- store.set("cond",{rate:$("rate").value,ex:$("ex").value,mc:$("mc").value,b4:$("b4").value,k:$("k").value,sph:$("sph").value,hrs:$("hrs").value,exCustom:$("exCustom").value,unit:$("unit").value,tab});
+ store.set("cond",{st:$("st").value,rate:$("rate").value,ex:$("ex").value,mc:$("mc").value,b4:$("b4").value,k:$("k").value,sph:$("sph").value,hrs:$("hrs").value,exCustom:$("exCustom").value,unit:$("unit").value,tab});
 }
 
 function showTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
@@ -336,6 +347,7 @@ function drawLog(){const L=store.get("log",[]);$("log").innerHTML=L.length?L.map
 $("rateSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("rateSeg","rate",b.dataset.v);$("ex").value=b.dataset.v==="1"?"5":"0";fillEx();render();});
 $("kSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("kSeg","k",b.dataset.v);render();});
 $("unitSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("unitSeg","unit",b.dataset.v);render();});
+$("st").addEventListener("change",()=>{fillMc();if($("st").value==="messe"&&$("rate").value==="1")$("ex").value="3";render();});
 $("mc").addEventListener("change",()=>{const m=MACHINES[+$("mc").value];if(m[1])$("b4").value=m[1];render();});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.t);});
 document.addEventListener("input",render);document.addEventListener("change",render);
@@ -349,7 +361,7 @@ $("save").addEventListener("click",()=>{const c=cond(),R=curR(c);if(!isFinite(R)
 // init
 const s=store.get("cond",{});
 $("rate").value=s.rate||"1";fillEx();if(s.ex!=null&&EX[$("rate").value][s.ex])$("ex").value=s.ex;
-$("mc").value=s.mc!=null?s.mc:"0";$("b4").value=s.b4||MACHINES[+$("mc").value][1]||16.7;
+$("st").value=s.st||"all";fillMc();$("mc").value=s.mc!=null&&[...$("mc").options].some(o=>o.value==s.mc)?s.mc:$("mc").options[0].value;$("b4").value=s.b4||MACHINES[+$("mc").value][1]||16.7;
 ["k","sph","hrs","exCustom","unit"].forEach(k=>{if(s[k]!=null)$(k).value=s[k];});
 seg("rateSeg","rate");seg("kSeg","k");seg("unitSeg","unit");drawLog();showTab(s.tab&&s.tab!=="guide"&&s.tab!=="table"?s.tab:"try");
 }
