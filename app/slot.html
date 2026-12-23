@@ -22,7 +22,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
 select,input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tabs button{font:700 14px "Noto Sans JP",sans-serif;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
 .pane[hidden]{display:none}
@@ -44,6 +44,9 @@ th{font-size:12px;color:var(--mute)}
 .fig small{display:block;color:var(--mute);font-size:12px}
 .fig b{font:800 20px "M PLUS 1p",sans-serif;font-variant-numeric:tabular-nums}
 ol{margin:0;padding-left:1.4em}li{margin:5px 0}
+.sec{margin-top:10px}.sec h3{font-size:14px;margin:0 0 4px;color:var(--brand)}
+.kinds td{text-align:left;vertical-align:top;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .memo{white-space:pre-wrap;font-size:13px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px}
 </style>
 </head>
@@ -68,6 +71,7 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 <div class="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-p="pa">設定推測</button>
 <button role="tab" aria-selected="false" data-p="pt">天井狙い</button>
+<button role="tab" aria-selected="false" data-p="pm">機種メモ</button>
 <button role="tab" aria-selected="false" data-p="ph">立ち回り</button>
 </div>
 
@@ -105,6 +109,19 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 <p class="note">ゲーム数は「データ表示の今のゲーム数」ではなく、機種によって「AT間の実ゲーム数」など数え方が違います。メモを確認してください。</p>
 </section>
 
+<section class="pane" id="pm" hidden>
+<h2>機種ごとの狙い目・打ち方</h2>
+<label for="mm">機種</label><select id="mm"></select>
+<div id="mbody"></div>
+<details style="margin-top:10px"><summary>天井以外の狙い目の種類</summary>
+<table class="kinds"><tbody>
+<tr><td><b>リセット（朝一）狙い</b></td><td>設定変更で天井が短くなる機種は、朝一の0G台がそのままプラスになることも。「朝一・リセット」欄を見る。</td></tr>
+<tr><td><b>引き戻し・ゾーン</b></td><td>AT後すぐに当たりやすい区間がある機種は、そこまで打ってからやめる。「ヤメ時」欄を見る。</td></tr>
+<tr><td><b>設定推測</b></td><td>「設定推測で見るポイント」に出ている画面（終了画面など）を見て、高設定の示唆が出たら続行を検討。</td></tr>
+<tr><td><b>小役の取りこぼし防止</b></td><td>「打ち方」どおりに目押しすると、メダルの減りが少なくなる（ジャグラーのチェリー狙いなど）。</td></tr>
+</tbody></table></details>
+</section>
+
 <section class="pane" id="ph" hidden>
 <h2>スロットの立ち回り</h2>
 <h3 style="font-size:15px;margin:4px 0">AT機（天井狙い）</h3>
@@ -127,6 +144,7 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 </main>
 <script src="slot_a.js"></script>
 <script src="slot_t.js"></script>
+<script src="slot_memo.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -137,6 +155,7 @@ function fill(){
  const fa=(id,arr)=>{const keep=$(id).value;$(id).innerHTML=arr.map((m,i)=>inSt(m.st,st)?`<option value="${i}">${esc(m.name)}</option>`:"").join("");if([...$(id).options].some(o=>o.value===keep))$(id).value=keep;};
  fa("am",ATYPE.map(a=>({name:a[0],st:a[5]})));
  fa("tm",TENJO.map(t=>({name:t.name,st:t.st})));
+ fa("mm",MEMO.map(m=>({name:m.name,st:"messe"})));
  $("stNote").textContent=ST_NOTE[st];
 }
 const yen=v=>(v>=0?"+":"−")+Math.abs(Math.round(v)).toLocaleString()+"円";
@@ -172,15 +191,27 @@ function renderT(){
  $("tmemo").textContent=t.memo;
  save();
 }
+function renderM(){
+ const m=MEMO[+$("mm").value];if(!m)return;
+ const t=TENJO.find(x=>x.name===m.name);
+ const sec=(h,v)=>v?`<div class="sec"><h3>${h}</h3><div class="memo">${esc(v)}</div></div>`:"";
+ let h="";
+ if(t&&(t.eq!=null||t.neq!=null))h+=`<div class="sec"><h3>天井狙いの打ち始め</h3><div class="memo">等価 ${t.eq!=null?t.eq+"G〜":"不明"} ／ 5.6枚 ${t.neq!=null?t.neq+"G〜":"不明"}</div></div>`;
+ h+=sec("天井",m.tenjo)+sec("天井の恩恵",m.onkei)+sec("朝一・リセット（設定変更時）",m.reset)+sec("ヤメ時",m.yame)+sec("打ち方",m.uchi);
+ if(m.pts&&m.pts.length)h+=`<div class="sec"><h3>設定推測で見るポイント</h3><div class="chips">${m.pts.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`;
+ if(!h)h='<p class="note">この機種はぱちタウンに情報がまだありません。</p>';
+ $("mbody").innerHTML=h+'<p class="note">出典：DMMぱちタウン 各機種ページ（12/23取得）。</p>';
+ save();
+}
 function save(){try{localStorage.setItem("sev_cond",JSON.stringify({st:$("st").value,ex:$("ex").value,am:$("am").value,tm:$("tm").value}))}catch(e){}}
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.p);}));
 ["g","bb","rb"].forEach(id=>$(id).addEventListener("input",renderA));
-$("am").addEventListener("change",renderA);$("tm").addEventListener("change",renderT);$("cg").addEventListener("input",renderT);
+$("am").addEventListener("change",renderA);$("mm").addEventListener("change",renderM);$("tm").addEventListener("change",renderT);$("cg").addEventListener("input",renderT);
 $("ex").addEventListener("change",()=>{renderA();renderT();});
-$("st").addEventListener("change",()=>{fill();renderA();renderT();});
+$("st").addEventListener("change",()=>{fill();renderA();renderT();renderM();});
 try{const s=JSON.parse(localStorage.getItem("sev_cond")||"{}");if(s.st)$("st").value=s.st;if(s.ex)$("ex").value=s.ex;fill();if(s.am)$("am").value=s.am;if(s.tm)$("tm").value=s.tm;}catch(e){fill();}
 if(!$("am").value)fill();
-renderA();renderT();
+renderA();renderT();renderM();
 </script>
 </body>
 </html>
