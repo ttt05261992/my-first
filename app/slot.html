@@ -151,14 +151,14 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ST_NOTE={messe:"ぱちタウン掲載のスロット設置機種（12/20更新）。交換率は店で確認を。",joy:"JOY方南町の機種一覧はネットで見つからなかったため、全機種を表示しています。",all:""};
-const inSt=(s,st)=>st!=="messe"||s==="messe";
+const ST_NOTE={messe:"ぱちタウン掲載のスロット設置機種（12/20更新）。交換率は店で確認を。",joy:"P-WORLD掲載の20スロ設置機種（12/23取得）。交換率は店で確認を。",all:""};
+const inSt=(s,st)=>st==="all"||(s||"").includes(st==="messe"?"m":"j");
 function fill(){
  const st=$("st").value;
  const fa=(id,arr)=>{const keep=$(id).value;$(id).innerHTML=arr.map((m,i)=>inSt(m.st,st)?`<option value="${i}">${esc(m.name)}</option>`:"").join("");if([...$(id).options].some(o=>o.value===keep))$(id).value=keep;};
  fa("am",ATYPE.map(a=>({name:a[0],st:a[5]})));
  fa("tm",TENJO.map(t=>({name:t.name,st:t.st})));
- fa("mm",MEMO.map(m=>({name:m.name,st:"messe"})));
+ fa("mm",MEMO.map(m=>({name:m.name,st:m.st})));
  $("stNote").textContent=ST_NOTE[st];
 }
 const yen=v=>(v>=0?"+":"−")+Math.abs(Math.round(v)).toLocaleString()+"円";
