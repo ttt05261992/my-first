@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スロット立ち回りカード</title>
+<meta name="claude:search" content="スマホ1画面で見られるスロットの立ち回りカード。AT機の天井狙いの手順と打ち始め目安、ジャグラー・ハナハナの設定推測の見方、やめどき、見なくていいものを1枚にまとめたチートシート。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0b0d1a);--card:light-dark(#fff,#161a2e);--ink:light-dark(#0e1230,#e9ecff);--mute:light-dark(#5a6085,#a3a9d0);--line:light-dark(#d9def5,#2a3052);--brand:#3a2fd0;--go:light-dark(#007a55,#3fe0a6);--gobg:light-dark(#dcf7ec,#06342a);--ng:light-dark(#b00c28,#ff7088);--ngbg:light-dark(#ffe6ea,#3e0e18);--mid:light-dark(#8a5a00,#ffcf66);--midbg:light-dark(#fff3d6,#3a2a05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"M PLUS 1p","Noto Sans JP",sans-serif;margin:0;line-height:1.15}
+header{background:var(--brand);color:#fff;padding:16px 16px 14px}
+header h1{font-size:clamp(22px,6.4vw,34px)}
+header p{margin:4px 0 0;font-size:14px;opacity:.92}
+main{max-width:560px;margin:0 auto;padding:12px 12px 28px;display:grid;gap:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+section.first{border:2px solid var(--brand)}
+h2{font-size:17px;margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kind{border-radius:10px;padding:10px;font-size:13px}
+.kind b{display:block;font-size:15px;margin-bottom:2px}
+.at{background:var(--midbg);color:var(--mid)}.aa{background:var(--gobg);color:var(--go)}
+.step{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;margin:6px 0}
+.step i{font-style:normal;background:var(--brand);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font:800 14px "M PLUS 1p",sans-serif}
+.step b{color:var(--brand)}
+@media (prefers-color-scheme:dark){.step b{color:#9d96ff}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute)}
+td.n{font:800 15px "M PLUS 1p",sans-serif;font-variant-numeric:tabular-nums}
+.no{display:flex;flex-wrap:wrap;gap:6px}
+.no span{background:var(--ngbg);color:var(--ng);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;text-decoration:line-through}
+.warn{display:grid;gap:8px}
+.warn div{background:var(--midbg);border-radius:10px;padding:8px 10px}
+.warn .t{color:var(--mid);display:block;font-weight:700}
+.fx{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>スロット立ち回りカード</h1>
+<p>AT機は「ゲーム数」、ジャグラーは「REG」。</p>
+</header>
+<main>
+
+<section class="first">
+<h2>⓪ まず機種のタイプを見分ける</h2>
+<div class="two">
+<div class="kind at"><b>AT機・スマスロ</b>天井がある<br>→ <b style="display:inline">天井狙い</b></div>
+<div class="kind aa"><b>ジャグラー・ハナハナ</b>天井なし<br>→ <b style="display:inline">設定推測</b></div>
+</div>
+<p class="fx">パチンコと違い、スロットは<b>ゲーム数とボーナス回数が大事な情報</b>。グラフの坂は見ない。</p>
+</section>
+
+<section>
+<h2>① AT機：天井狙いの手順</h2>
+<div class="step"><i>1</i><div>データ表示で<b>今のゲーム数</b>を見て回る</div></div>
+<div class="step"><i>2</i><div>アプリ「天井狙い」で<b>打ち始めの目安</b>を超えた台を探す</div></div>
+<div class="step"><i>3</i><div>超えていれば打つ。<b>当たるまで打ち切る</b>（途中でやめない）</div></div>
+<div class="step"><i>4</i><div>当たったら<b>ヤメ時</b>を守ってやめる（引き戻しゾーンなど）</div></div>
+<p class="fx">ゲーム数は機種によって「液晶の数字」「実ゲーム数（メニュー画面）」と数え方が違う。アプリのメモで確認。</p>
+</section>
+
+<section>
+<h2>② 打ち始めの目安（メッセ主要機種）</h2>
+<table><thead><tr><th>機種</th><th>等価</th><th>5.6枚</th></tr></thead><tbody>
+<tr><td>L東京喰種（液晶CZ間）</td><td class="n">200G</td><td class="n">250G</td></tr>
+<tr><td>バジリスクⅣ</td><td class="n">250G</td><td>不明</td></tr>
+<tr><td>カバネリ海門</td><td class="n">500G</td><td class="n">550G</td></tr>
+<tr><td>戦国乙女5（実G）</td><td class="n">600G</td><td class="n">700G</td></tr>
+<tr><td>獣王</td><td class="n">600G</td><td class="n">650G</td></tr>
+<tr><td>スマスロ北斗の拳</td><td class="n">700G</td><td class="n">700G</td></tr>
+<tr><td>からくりサーカス（液晶）</td><td class="n">800G</td><td class="n">850G</td></tr>
+</tbody></table>
+<p class="fx">記事で数字が違うときは遅いほう（安全側）。<b>朝一の設定変更（リセット）</b>時は天井が短くなる機種が多く、もっと浅くから狙える。</p>
+</section>
+
+<section>
+<h2>③ ジャグラー・ハナハナ：設定推測</h2>
+<div class="step"><i>1</i><div>データ表示で<b>総ゲーム数・BIG・REG</b>を見る</div></div>
+<div class="step"><i>2</i><div>アプリ「設定推測」に入れる。<b>REGが特に大事</b></div></div>
+<div class="step"><i>3</i><div>推定機械割<b>100%以上</b>なら打つ</div></div>
+<div class="step"><i>4</i><div>打ちながら数字を足して判定し直す。<b>100%を割ったらやめる</b></div></div>
+<table style="margin-top:6px"><thead><tr><th>総ゲーム数</th><th>信頼度</th></tr></thead><tbody>
+<tr><td>3,000G未満</td><td>ほぼ運。参考にしない</td></tr>
+<tr><td>3,000〜5,000G</td><td>参考程度</td></tr>
+<tr><td>5,000G以上</td><td><b>判断に使える</b></td></tr>
+</tbody></table>
+<p class="fx">目安：マイジャグラーでREGが1/290より良ければ設定4以上の可能性が高め。</p>
+</section>
+
+<section>
+<h2>④ やめどき</h2>
+<table><thead><tr><th>状況</th><th>判断</th></tr></thead><tbody>
+<tr><td>AT機で当たった</td><td>ヤメ時（引き戻し区間など）を消化してやめる</td></tr>
+<tr><td>AT機で目安未満から打っている</td><td>そもそも打たない</td></tr>
+<tr><td>ジャグラーで推定機械割が100%未満に</td><td><b>やめる</b></td></tr>
+<tr><td>予算に到達</td><td><b>やめる</b></td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>⑤ 見なくていいもの</h2>
+<div class="no"><span>グラフの坂</span><span>差枚の上下</span><span>前日の差枚</span><span>カスタム</span><span>演出の熱さ</span></div>
+<p class="fx">スロットではグラフが上がっているか下がっているかは、ほぼ運。</p>
+</section>
+
+<section>
+<h2>⑥ 知っておくこと</h2>
+<div class="warn">
+<div><span class="t">非等価の店で現金投資は不利</span>5.6枚交換などでは、持ちメダルなら機械割100%でトントン、現金なら103%前後必要。</div>
+<div><span class="t">天井狙いは「打ち切る」前提</span>途中でやめると天井の恩恵を受けられず、使ったメダルが無駄になりやすい。時間と予算に余裕を持って。</div>
+<div><span class="t">正しく打っても負ける日はある</span>期待値は回数を重ねてプラスに寄っていく。</div>
+</div>
+</section>
+
+</main>
+</body>
+</html>
