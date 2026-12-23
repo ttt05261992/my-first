@@ -87,7 +87,7 @@ pre,.scroll{overflow-x:auto}
 <select id="ex"></select>
 <div id="exCustomBox" class="hide"><label for="exCustom">交換率（1玉あたり円）</label><input id="exCustom" type="number" step="0.01" inputmode="decimal" value="0.8"></div>
 <label for="st">店舗</label>
-<select id="st"><option value="all">すべての機種</option><option value="messe">メッセ笹塚</option><option value="joy">パーラーJOY方南町</option><option value="123">123笹塚</option></select>
+<select id="st"><option value="all">メッセ＋JOY</option><option value="messe">メッセ笹塚</option><option value="joy">パーラーJOY方南町</option></select>
 <p class="hint" id="stNote"></p>
 <label for="mc">機種</label>
 <select id="mc"></select>
@@ -392,7 +392,7 @@ const MACHINES=[
 const NOT123=new Set(["e Re:ゼロ 鬼がかり2","e東京喰種(W)","e北斗の拳11 暴凶星","eフィーバーもののがたり","eアサルトリリィ","フィーバー彼女、お借りします LT-Light"]);
 const ST_NOTE={all:"",joy:"P-WORLD掲載の1パチ設置機種（12/23取得）をボーダーの低い順に表示。ぱちタウンにボーダーがない3機種は除外。交換率は未確認なので店で確認を。",messe:"ぱちタウン掲載の1パチ設置機種（12/20更新）をボーダーの低い順に表示。1パチは112玉交換との情報あり（みんパチ掲載・要確認）。",
  "123":"ぱちタウン掲載の1パチ設置機種。交換率は未確認なので店で確認を。"};
-const inSt=(m,st)=>{if(m[0]==="自分で入力")return true;const t=m[3]||"";if(t)return st==="all"||(st==="messe"&&t.includes("m"))||(st==="joy"&&t.includes("j"));return st==="all"||(st==="123"&&!NOT123.has(m[0]));};
+const inSt=(m,st)=>{if(m[0]==="自分で入力")return true;const t=m[3]||"";if(t)return st==="all"||(st==="messe"&&t.includes("m"))||(st==="joy"&&t.includes("j"));return false;};
 const EX={1:[["等価（100玉で100円）",1],["105玉で100円",100/105],["110玉で100円",100/110],["112玉で100円",100/112],["120玉で100円",100/120],["125玉で100円（0.8円）",.8],["自分で入力",0]],
 4:[["等価（25玉）",4],["26玉",1000/260],["27.5玉",1000/275],["28玉（3.57円）",1000/280],["30玉（3.33円）",1000/300],["33玉（3.03円）",1000/330],["40玉（2.5円）",2.5],["自分で入力",0]]};
 const $=i=>document.getElementById(i),num=i=>parseFloat($(i).value);
@@ -405,7 +405,7 @@ const store={get(k,d){try{const v=localStorage.getItem("pev_"+k);return v==null?
 
 function fillMc(){const st=$("st").value,keep=$("mc").value;
  let idx=MACHINES.map((m,i)=>i).filter(i=>inSt(MACHINES[i],st));
- if(st==="messe"||st==="joy")idx.sort((a,b)=>(MACHINES[a][1]??999)-(MACHINES[b][1]??999));
+ idx.sort((a,b)=>(MACHINES[a][1]??999)-(MACHINES[b][1]??999));
  $("mc").innerHTML=idx.map(i=>{const m=MACHINES[i];return `<option value="${i}">${esc(m[0])}${m[1]?"（"+m[1]+"）":""}</option>`}).join("");
  if([...$("mc").options].some(o=>o.value===keep))$("mc").value=keep;else{$("mc").selectedIndex=0;const m=MACHINES[+$("mc").value];if(m[1])$("b4").value=m[1];}
  $("stNote").textContent=ST_NOTE[st];}
@@ -468,7 +468,7 @@ function drawLog(){const L=store.get("log",[]);$("log").innerHTML=L.length?L.map
 $("rateSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("rateSeg","rate",b.dataset.v);$("ex").value=b.dataset.v==="1"?"5":"0";fillEx();render();});
 $("kSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("kSeg","k",b.dataset.v);render();});
 $("unitSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSeg("unitSeg","unit",b.dataset.v);render();});
-$("st").addEventListener("change",()=>{fillMc();if($("st").value==="messe"&&$("rate").value==="1")$("ex").value="3";render();});
+$("st").addEventListener("change",()=>{fillMc();if($("rate").value==="1"){if($("st").value==="messe")$("ex").value="3";else if($("st").value==="joy")$("ex").value="5";}render();});
 $("mc").addEventListener("change",()=>{const m=MACHINES[+$("mc").value];if(m[1])$("b4").value=m[1];render();});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.t);});
 document.addEventListener("input",render);document.addEventListener("change",render);
@@ -482,7 +482,7 @@ $("save").addEventListener("click",()=>{const c=cond(),R=curR(c);if(!isFinite(R)
 // init
 const s=store.get("cond",{});
 $("rate").value=s.rate||"1";fillEx();if(s.ex!=null&&EX[$("rate").value][s.ex])$("ex").value=s.ex;
-$("st").value=s.st||"all";fillMc();$("mc").value=s.mc!=null&&[...$("mc").options].some(o=>o.value==s.mc)?s.mc:$("mc").options[0].value;$("b4").value=s.b4||MACHINES[+$("mc").value][1]||16.7;
+$("st").value=(s.st==="messe"||s.st==="joy")?s.st:"all";fillMc();$("mc").value=s.mc!=null&&[...$("mc").options].some(o=>o.value==s.mc)?s.mc:$("mc").options[0].value;$("b4").value=s.b4||MACHINES[+$("mc").value][1]||16.7;
 ["k","sph","hrs","exCustom","unit"].forEach(k=>{if(s[k]!=null)$(k).value=s[k];});
 seg("rateSeg","rate");seg("kSeg","k");seg("unitSeg","unit");drawLog();showTab(s.tab&&s.tab!=="guide"&&s.tab!=="table"?s.tab:"try");
 }
