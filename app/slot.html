@@ -45,6 +45,7 @@ th{font-size:12px;color:var(--mute)}
 .fig b{font:800 20px "M PLUS 1p",sans-serif;font-variant-numeric:tabular-nums}
 ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 .sec{margin-top:10px}.sec h3{font-size:14px;margin:0 0 4px;color:var(--brand)}
+.zr{font:800 18px "M PLUS 1p",sans-serif;color:var(--go);width:28px;text-align:center!important}
 .kinds td{text-align:left;vertical-align:top;font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .memo{white-space:pre-wrap;font-size:13px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px}
@@ -113,6 +114,7 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 <h2>機種ごとの狙い目・打ち方</h2>
 <label for="mm">機種</label><select id="mm"></select>
 <div id="mbody"></div>
+<details style="margin-top:10px"><summary><b>ゾーン一覧（◎ 他人がやめた台でも打つ価値あり）</b></summary><div id="zall"></div></details>
 <details style="margin-top:10px"><summary>天井以外の狙い目の種類</summary>
 <table class="kinds"><tbody>
 <tr><td><b>リセット（朝一）狙い</b></td><td>設定変更で天井が短くなる機種は、朝一の0G台がそのままプラスになることも。「朝一・リセット」欄を見る。</td></tr>
@@ -145,6 +147,7 @@ ol{margin:0;padding-left:1.4em}li{margin:5px 0}
 <script src="slot_a.js"></script>
 <script src="slot_t.js"></script>
 <script src="slot_memo.js"></script>
+<script src="slot_zone.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -197,11 +200,17 @@ function renderM(){
  const sec=(h,v)=>v?`<div class="sec"><h3>${h}</h3><div class="memo">${esc(v)}</div></div>`:"";
  let h="";
  if(t&&(t.eq!=null||t.neq!=null))h+=`<div class="sec"><h3>天井狙いの打ち始め</h3><div class="memo">等価 ${t.eq!=null?t.eq+"G〜":"不明"} ／ 5.6枚 ${t.neq!=null?t.neq+"G〜":"不明"}</div></div>`;
+ const zz=ZONE.find(x=>x.name===m.name);
+ if(zz)h+=`<div class="sec"><h3>ゾーン</h3><table class="kinds"><thead><tr><th></th><th>状況</th><th>ゾーン</th></tr></thead><tbody>${zz.z.map(z=>`<tr><td class="zr">${z.r}</td><td><b>${esc(z.when)}</b><br>${esc(z.what)}</td><td>${esc(z.g)}</td></tr>`).join("")}</tbody></table><p class="note">◎ 他人がやめた台でも打つ価値あり ／ ○ 自分の台なら続行 ／ △ 期待度のみ（参考）</p></div>`;
  h+=sec("天井",m.tenjo)+sec("天井の恩恵",m.onkei)+sec("朝一・リセット（設定変更時）",m.reset)+sec("ヤメ時",m.yame)+sec("打ち方",m.uchi);
  if(m.pts&&m.pts.length)h+=`<div class="sec"><h3>設定推測で見るポイント</h3><div class="chips">${m.pts.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`;
  if(!h)h='<p class="note">この機種はぱちタウンに情報がまだありません。</p>';
  $("mbody").innerHTML=h+'<p class="note">出典：DMMぱちタウン 各機種ページ（12/23取得）。</p>';
  save();
+}
+function renderZall(){
+ const rows=[];ZONE.forEach(m=>m.z.forEach(z=>{if(z.r==="◎")rows.push(`<tr><td><b>${esc(m.name)}</b><br>${esc(z.when)}</td><td>${esc(z.g)}</td></tr>`)}));
+ $("zall").innerHTML=`<table class="kinds"><thead><tr><th>機種・状況</th><th>ゾーン</th></tr></thead><tbody>${rows.join("")}</tbody></table><p class="note">ホールで見つけたら、その条件を満たしているかデータ表示やサブ液晶で確認してから打つ。</p>`;
 }
 function save(){try{localStorage.setItem("sev_cond",JSON.stringify({st:$("st").value,ex:$("ex").value,am:$("am").value,tm:$("tm").value}))}catch(e){}}
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.p);}));
@@ -211,7 +220,7 @@ $("ex").addEventListener("change",()=>{renderA();renderT();});
 $("st").addEventListener("change",()=>{fill();renderA();renderT();renderM();});
 try{const s=JSON.parse(localStorage.getItem("sev_cond")||"{}");if(s.st)$("st").value=s.st;if(s.ex)$("ex").value=s.ex;fill();if(s.am)$("am").value=s.am;if(s.tm)$("tm").value=s.tm;}catch(e){fill();}
 if(!$("am").value)fill();
-renderA();renderT();renderM();
+renderA();renderT();renderM();renderZall();
 </script>
 </body>
 </html>
