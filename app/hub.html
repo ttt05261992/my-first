@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パチンコ・スロット攻略ノート</title>
+<meta name="claude:search" content="パチンコとスロットの期待値計算アプリと立ち回りカードを1つにまとめたページ。パチンコのボーダー判定、スロットの設定推測・天井狙い、それぞれの立ち回り手順をタブで切り替えて使える。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f8,#0d0d12);--card:light-dark(#fff,#1a1a22);--ink:light-dark(#111,#eee);--line:light-dark(#ddd,#333);--p:#c8102e;--s:#3a2fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans JP",system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{font:700 13px/1.25 "Noto Sans JP",sans-serif;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+nav button small{display:block;font-size:11px;font-weight:400;opacity:.75}
+nav button[aria-selected=true].p{background:var(--p);border-color:var(--p);color:#fff}
+nav button[aria-selected=true].s{background:var(--s);border-color:var(--s);color:#fff}
+iframe{flex:1;width:100%;border:0;display:block}
+iframe[hidden]{display:none}
+</style>
+</head>
+<body>
+<nav role="tablist">
+<button class="p" role="tab" data-f="fp" aria-selected="true">パチンコ<small>計算</small></button>
+<button class="p" role="tab" data-f="fpc" aria-selected="false">パチンコ<small>立ち回り</small></button>
+<button class="p" role="tab" data-f="fpm" aria-selected="false">パチンコ<small>機種メモ</small></button>
+<button class="s" role="tab" data-f="fs" aria-selected="false">スロット<small>計算</small></button>
+<button class="s" role="tab" data-f="fsc" aria-selected="false">スロット<small>立ち回り</small></button>
+</nav>
+<iframe id="fp" src="pachinko.html" title="パチンコ期待値チェッカー"></iframe>
+<iframe id="fpc" data-src="card.html" title="パチンコ立ち回りカード" hidden></iframe>
+<iframe id="fpm" data-src="pmemo.html" title="パチンコ機種メモ" hidden></iframe>
+<iframe id="fs" data-src="slot.html" title="スロット期待値チェッカー" hidden></iframe>
+<iframe id="fsc" data-src="slot_card.html" title="スロット立ち回りカード" hidden></iframe>
+<script>
+const bs=document.querySelectorAll("nav button");
+function show(id){bs.forEach(b=>b.setAttribute("aria-selected",b.dataset.f===id));document.querySelectorAll("iframe").forEach(f=>{const on=f.id===id;if(on&&!f.src&&f.dataset.src)f.src=f.dataset.src;f.hidden=!on;});try{localStorage.setItem("hub_tab",id)}catch(e){}}
+bs.forEach(b=>b.addEventListener("click",()=>show(b.dataset.f)));
+try{const t=localStorage.getItem("hub_tab");if(t&&document.getElementById(t))show(t);}catch(e){}
+</script>
+</body>
+</html>
