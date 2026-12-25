@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クギの見方 図解</title>
+<meta name="claude:search" content="パチンコのクギの見方を図解とアニメーションで解説するページ。ヘソ（命クギ）、道クギ、風車の見る場所、ヘソの開き・締まりの違い、玉の入り方の比較、実際の見比べ手順。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f7,#160a0e);--card:light-dark(#fff,#241218);--ink:light-dark(#1d0a10,#fbe9ee);--mute:light-dark(#6d5059,#c6a3ad);--line:light-dark(#f0d3da,#3d2028);--red:#c8102e;--go:light-dark(#0077a8,#3fd0ff);--gobg:light-dark(#e2f6fd,#06303f);--ng:light-dark(#b00c28,#ff7088);--ngbg:light-dark(#ffe6ea,#3e0e18);--mid:light-dark(#8a5a00,#ffcf66);--midbg:light-dark(#fff3d6,#3a2a05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"M PLUS 1p","Noto Sans JP",sans-serif;margin:0;line-height:1.15}
+header{background:var(--red);color:#fff;padding:16px 16px 14px}
+header h1{font-size:clamp(22px,6.4vw,34px)}
+header p{margin:4px 0 0;font-size:14px;opacity:.92}
+main{max-width:560px;margin:0 auto;padding:12px 12px 28px;display:grid;gap:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+h2{font-size:17px;margin-bottom:8px}
+.big{font:800 17px/1.4 "M PLUS 1p",sans-serif}
+.slopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sl{border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.sl svg{width:100%;height:48px;display:block}
+.sl b{display:block;font-size:14px}
+.g{background:var(--gobg);color:var(--go)}.m{background:var(--midbg);color:var(--mid)}.n{background:var(--ngbg);color:var(--ng)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute)}
+ol{margin:0;padding-left:1.4em}li{margin:5px 0}
+li b{color:var(--red)}
+.no{display:flex;flex-wrap:wrap;gap:6px}
+.no span{background:var(--ngbg);color:var(--ng);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;text-decoration:line-through}
+.first{border:2px solid var(--red)}
+.step{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;margin:6px 0}
+.step i{font-style:normal;background:var(--red);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font:800 14px "M PLUS 1p",sans-serif}
+.calc{background:var(--gobg);color:var(--go);border-radius:10px;padding:8px 10px;font-weight:700;margin:8px 0 0;text-align:center}
+.warn{display:grid;gap:8px}
+.warn div{background:var(--midbg);border-radius:10px;padding:8px 10px}
+.warn .t{color:var(--mid);display:block;font-weight:700}
+.fx{font-size:13px;color:var(--mute);margin:6px 0 0}
+
+.fig{width:100%;height:auto;display:block}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}
+.pair2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}
+.pair b,.pair2 b{display:block;font-size:14px}
+.box{border-radius:10px;padding:6px}
+canvas{width:100%;display:block;border-radius:12px;background:light-dark(#1b2a3a,#0b1520)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.ctl label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:8px 2px;border:0;background:transparent;color:var(--ink);font:700 13px "Noto Sans JP",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font:800 20px "M PLUS 1p",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;cursor:pointer}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><h1>クギの見方 図解</h1><p>見るのは3か所。最後は必ず回転率で決める</p></header>
+<main>
+<section class="first"><h2>見る場所は3か所</h2><svg class="fig" viewBox="0 0 360 330" role="img" aria-label="パチンコ盤面の見る場所の図">
+<rect x="4" y="4" width="352" height="322" rx="150" ry="40" fill="none" stroke="currentColor" opacity=".35" stroke-width="2"/>
+<rect x="115" y="40" width="170" height="190" rx="14" fill="currentColor" opacity=".12"/>
+<text x="200" y="140" text-anchor="middle" font-size="16" fill="currentColor" opacity=".7">液晶</text>
+<g transform="translate(70,90)"><circle r="16" fill="none" stroke="#c8102e" stroke-width="3"/><path d="M0-16V16M-16 0H16M-11-11L11 11M-11 11L11-11" stroke="#c8102e" stroke-width="2"/></g>
+<path d="M70 110 C80 180 90 250 175 290" fill="none" stroke="#0077a8" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<g fill="#c9a227"><circle cx="66" cy="130" r="3"/><circle cx="78" cy="160" r="3"/><circle cx="84" cy="190" r="3"/><circle cx="90" cy="220" r="3"/><circle cx="104" cy="248" r="3"/><circle cx="124" cy="268" r="3"/><circle cx="148" cy="282" r="3"/></g>
+<g fill="#c9a227"><circle cx="168" cy="290" r="4.5"/><circle cx="190" cy="290" r="4.5"/></g>
+<rect x="166" y="296" width="26" height="12" rx="3" fill="#c8102e"/>
+<rect x="260" y="270" width="54" height="14" rx="3" fill="currentColor" opacity=".35"/>
+<path d="M300 40 C330 100 330 200 300 260" fill="none" stroke="currentColor" stroke-dasharray="5 5" opacity=".5" stroke-width="2"/>
+<g font-size="13" font-weight="700">
+<circle cx="40" cy="70" r="11" fill="#c8102e"/><text x="40" y="75" text-anchor="middle" fill="#fff">③</text><text x="20" y="48" fill="currentColor">風車</text>
+<circle cx="52" cy="230" r="11" fill="#0077a8"/><text x="52" y="235" text-anchor="middle" fill="#fff">②</text><text x="8" y="262" fill="currentColor">道クギ</text>
+<circle cx="214" cy="300" r="11" fill="#c8102e"/><text x="214" y="305" text-anchor="middle" fill="#fff">①</text><text x="230" y="318" fill="currentColor">ヘソ</text>
+<text x="262" y="300" fill="currentColor" opacity=".7" font-weight="400" font-size="11">アタッカー</text>
+<text x="306" y="160" fill="currentColor" opacity=".7" font-weight="400" font-size="11" writing-mode="tb">右打ちルート</text>
+</g></svg>
+<ol><li><b>① ヘソ（命クギ）</b>：一番大事。ここを通ると1回転</li>
+<li><b>② 道クギ</b>：玉をヘソまで運ぶ道</li>
+<li><b>③ 風車</b>：玉がヘソ方向に流れるかの入口</li></ol>
+<p class="note">※ 図はイメージです。実際の配置は機種によって違います。</p></section>
+
+<section><h2>① ヘソ：2本のクギの向きを見る</h2>
+<div class="pair"><div class="box g"><svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 86 Q50 96 66 86" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><line x1="35.0" y1="78" x2="26.0" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="26.0" cy="40" r="5" fill="#c9a227" stroke="#8a6d10"/><line x1="65.0" y1="78" x2="74.0" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="74.0" cy="40" r="5" fill="#c9a227" stroke="#8a6d10"/><circle cx="50" cy="22" r="7" fill="#d9dde3" stroke="#7b8490"/><path d="M50 30 V52" stroke="currentColor" stroke-dasharray="2 3" opacity=".6"/></svg><b>開いている</b>頭が外向き（ハの字）</div><div class="box m"><svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 86 Q50 96 66 86" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><line x1="36.5" y1="78" x2="36.5" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="36.5" cy="40" r="5" fill="#c9a227" stroke="#8a6d10"/><line x1="63.5" y1="78" x2="63.5" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="63.5" cy="40" r="5" fill="#c9a227" stroke="#8a6d10"/><circle cx="50" cy="22" r="7" fill="#d9dde3" stroke="#7b8490"/><path d="M50 30 V52" stroke="currentColor" stroke-dasharray="2 3" opacity=".6"/></svg><b>普通</b>ほぼまっすぐ</div><div class="box n"><svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 86 Q50 96 66 86" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><line x1="36.5" y1="78" x2="42.5" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="42.5" cy="40" r="5" fill="#c9a227" stroke="#8a6d10"/><line x1="63.5" y1="78" x2="57.5" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="57.5" cy="40" r="5" fill="#c9a227" stroke="#8a6d10"/><circle cx="50" cy="22" r="7" fill="#d9dde3" stroke="#7b8490"/><path d="M50 30 V52" stroke="currentColor" stroke-dasharray="2 3" opacity=".6"/></svg><b>締まっている</b>頭が内向き</div></div>
+<p>隙間が<b>1ミリ以下違うだけ</b>で、千円あたり1〜2回転変わります。玉1個がやっと通るくらいに見えたら締まっています。</p></section>
+
+<section><h2>② 道クギ：玉がこぼれないか</h2>
+<div class="pair2"><div class="box g"><svg class="fig" viewBox="0 0 180 120" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><circle cx="20" cy="30" r="3.5" fill="#c9a227"/><circle cx="45" cy="44" r="3.5" fill="#c9a227"/><circle cx="70" cy="56" r="3.5" fill="#c9a227"/><circle cx="95" cy="66" r="3.5" fill="#c9a227"/><circle cx="120" cy="74" r="3.5" fill="#c9a227"/><circle cx="145" cy="80" r="3.5" fill="#c9a227"/><circle cx="47" cy="36" r="5" fill="#d9dde3" stroke="#7b8490"/><circle cx="97" cy="58" r="5" fill="#d9dde3" stroke="#7b8490"/><path d="M150 70 L168 84" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/></svg><b>良い道</b>クギがきれいに並んでいて、玉がヘソまで流れる</div><div class="box n"><svg class="fig" viewBox="0 0 180 120" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><circle cx="20" cy="28" r="3.5" fill="#c9a227"/><circle cx="45" cy="50" r="3.5" fill="#c9a227"/><circle cx="70" cy="54" r="3.5" fill="#c9a227"/><circle cx="95" cy="72" r="3.5" fill="#c9a227"/><circle cx="120" cy="72" r="3.5" fill="#c9a227"/><circle cx="145" cy="86" r="3.5" fill="#c9a227"/><circle cx="47" cy="36" r="5" fill="#d9dde3" stroke="#7b8490"/><circle cx="97" cy="58" r="5" fill="#d9dde3" stroke="#7b8490"/><circle cx="84" cy="84" r="5" fill="#d9dde3" stroke="#7b8490"/><path d="M84 92 V108" stroke="currentColor" stroke-dasharray="2 3"/><circle cx="110" cy="96" r="5" fill="#d9dde3" stroke="#7b8490"/><path d="M110 104 V116" stroke="currentColor" stroke-dasharray="2 3"/></svg><b>悪い道</b>クギがでこぼこで、途中で玉が下に落ちる</div></div>
+<p>ヘソが開いていても、道で玉がこぼれたらヘソまで届きません。</p></section>
+
+<section><h2>動かして比べる</h2>
+<p>ヘソと道を切り替えて、玉の入り方の違いを見てください。</p>
+<div class="ctl"><div><label>ヘソ</label><div class="seg" id="heso"><button aria-pressed="true" data-v="1">開いている</button><button aria-pressed="false" data-v="0">締まっている</button></div></div>
+<div><label>道クギ</label><div class="seg" id="road"><button aria-pressed="true" data-v="1">良い</button><button aria-pressed="false" data-v="0">悪い</button></div></div></div>
+<canvas id="cv" width="720" height="640" role="img" aria-label="玉がヘソに入る様子のアニメーション"></canvas>
+<div class="stats" style="margin-top:8px"><div>打ち出し<b id="nOut">0</b></div><div>ヘソに入った<b id="nIn">0</b></div><div>千円あたり<b id="nRate">-</b></div></div>
+<div class="row"><button id="play">一時停止</button><button id="reset">リセット</button></div>
+<p class="note">※ 動きはイメージです。理論上の目安は、開いている×良い道で約18回転、締まっている×悪い道で約10回転（4パチ・千円＝250玉）。</p></section>
+
+<section><h2>実際の見方の手順</h2>
+<div class="step"><i>1</i><div><b>同じ機種を端から見比べる</b><br>1台だけでは分からない。並べると「この台だけヘソが広い」が分かる</div></div>
+<div class="step"><i>2</i><div><b>正面と、少し斜め上から見る</b><br>真正面だとクギの向きが分かりにくい</div></div>
+<div class="step"><i>3</i><div><b>打っている人の玉の流れを見る</b><br>ヘソにポンポン入る台＝回る台。道の途中でポロポロ落ちる台＝回らない台</div></div>
+<div class="step"><i>4</i><div><b>良さそうな台を打って回転率を測る</b><br>クギは候補を絞るため、回転率は決めるため</div></div>
+<p class="calc">クギがどう見えても、千円17.5回転なら17.5回転。最後は数字で決める</p></section>
+
+<section><h2>知っておくこと</h2>
+<div class="warn"><div>クギは店が毎日調整することがある。<b>昨日良かった台が今日も良いとは限らない</b></div>
+<div>クギの写真を撮って送ってもらえれば、見比べのアドバイスができる（ただし写真だけで回転率は決められない）</div></div></section>
+</main>
+<script>
+(()=>{
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");const W=360,H=320;cx.scale(2,2);
+const st={heso:1,road:1,run:!matchMedia("(prefers-reduced-motion: reduce)").matches,out:0,inn:0};
+const P={reach:.42,stay:[.55,.72],enter:[.18,.24]};
+const road=[[70,108],[78,160],[86,210],[100,246],[124,268],[150,282],[172,288]];
+const nails=road.slice(0,6);
+let balls=[],t0=0,acc=0;
+function seg(){document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));st[g.id]=+b.dataset.v;reset();}));}
+function reset(){balls=[];st.out=0;st.inn=0;upd();}
+function upd(){nOut.textContent=st.out;nIn.textContent=st.inn;nRate.textContent=st.out>=60?(st.inn/st.out*250).toFixed(1):"-";}
+function spawn(){st.out++;const r=Math.random();let fate,dropAt=-1;
+ if(r>P.reach)fate="miss";else{const s=P.stay[st.road];// drop chance spread over road
+  if(Math.random()>s){fate="drop";dropAt=1+Math.floor(Math.random()*4);}else fate=Math.random()<P.enter[st.heso]?"in":"bounce";}
+ balls.push({x:44,y:20,vx:.6,vy:0,ph:"top",fate,dropAt,seg:0,u:0});}
+function step(b){
+ if(b.ph==="top"){b.vy+=.25;b.x+=b.vx;b.y+=b.vy;if(b.y>=92){if(b.fate==="miss"){b.ph="fall";b.vx=-1.2-Math.random();b.vy=1;}else{b.ph="road";b.x=road[0][0];b.y=road[0][1];}}return;}
+ if(b.ph==="road"){const a=road[b.seg],c=road[b.seg+1];b.u+=.09;b.x=a[0]+(c[0]-a[0])*b.u;b.y=a[1]+(c[1]-a[1])*b.u;
+  if(b.u>=1){b.u=0;b.seg++;if(b.seg===b.dropAt){b.ph="fall";b.vx=.3;b.vy=1;return;}if(b.seg>=road.length-1){if(b.fate==="in"){b.ph="in";b.k=0;st.inn++;upd();}else{b.ph="fall";b.vx=(Math.random()<.5?-1:1)*(1+Math.random());b.vy=-1.5;}}}return;}
+ if(b.ph==="fall"){b.vy+=.3;b.x+=b.vx;b.y+=b.vy;if(b.y>H+10)b.dead=1;return;}
+ if(b.ph==="in"){b.k++;b.y+=1.2;if(b.k>14)b.dead=1;}
+}
+function draw(){cx.clearRect(0,0,W,H);
+ cx.fillStyle="rgba(255,255,255,.08)";cx.beginPath();cx.roundRect(115,30,170,190,14);cx.fill();
+ cx.fillStyle="rgba(255,255,255,.5)";cx.font="14px sans-serif";cx.textAlign="center";cx.fillText("液晶",200,130);
+ cx.strokeStyle="#ff5a6e";cx.lineWidth=2.5;cx.beginPath();cx.arc(70,92,12,0,7);cx.stroke();
+ cx.fillStyle="#e2b93b";const bad=!st.road;nails.forEach(([x,y],i)=>{cx.beginPath();cx.arc(x-7,y+(bad?(i%2?6:-2):0)+6,3,0,7);cx.fill();});
+ const g=st.heso?12:9;cx.beginPath();cx.arc(178-g,284,4.5,0,7);cx.arc(178+g,284,4.5,0,7);cx.fill();
+ cx.fillStyle="#c8102e";cx.fillRect(166,294,24,10);
+ cx.fillStyle="rgba(255,255,255,.75)";cx.font="bold 12px sans-serif";cx.fillText("ヘソ",178,318);
+ balls.forEach(b=>{cx.fillStyle=b.ph==="in"?"#ffd84d":"#dfe4ea";cx.beginPath();cx.arc(b.x,b.y,4.5,0,7);cx.fill();});
+}
+function loop(t){if(st.run){acc+=t-(t0||t);if(acc>110){acc=0;spawn();}balls.forEach(step);balls=balls.filter(b=>!b.dead);upd();}t0=t;draw();requestAnimationFrame(loop);}
+play.onclick=()=>{st.run=!st.run;play.textContent=st.run?"一時停止":"再生";};play.textContent=st.run?"一時停止":"再生";
+document.getElementById("reset").onclick=reset;seg();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
