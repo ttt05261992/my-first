@@ -61,7 +61,7 @@ canvas{width:100%;display:block;border-radius:12px;background:light-dark(#1b2a3a
 </style>
 </head>
 <body>
-<header><h1>クギの見方 図解</h1><p>見るのは3か所。最後は必ず回転率で決める</p></header>
+<header><h1>クギの見方 図解</h1><p>隣の台ではなく、同じ台の前回と比べる</p></header>
 <main>
 <section class="first"><h2>見る場所は3か所</h2><svg class="fig" viewBox="0 0 360 330" role="img" aria-label="パチンコ盤面の見る場所の図">
 <rect x="4" y="4" width="352" height="322" rx="150" ry="40" fill="none" stroke="currentColor" opacity=".35" stroke-width="2"/>
@@ -103,16 +103,23 @@ canvas{width:100%;display:block;border-radius:12px;background:light-dark(#1b2a3a
 <div class="row"><button id="play">一時停止</button><button id="reset">リセット</button></div>
 <p class="note">※ 動きはイメージです。理論上の目安は、開いている×良い道で約18回転、締まっている×悪い道で約10回転（4パチ・千円＝250玉）。</p></section>
 
-<section><h2>実際の見方の手順</h2>
-<div class="step"><i>1</i><div><b>同じ機種を端から見比べる</b><br>1台だけでは分からない。並べると「この台だけヘソが広い」が分かる</div></div>
-<div class="step"><i>2</i><div><b>正面と、少し斜め上から見る</b><br>真正面だとクギの向きが分かりにくい</div></div>
-<div class="step"><i>3</i><div><b>打っている人の玉の流れを見る</b><br>ヘソにポンポン入る台＝回る台。道の途中でポロポロ落ちる台＝回らない台</div></div>
-<div class="step"><i>4</i><div><b>良さそうな台を打って回転率を測る</b><br>クギは候補を絞るため、回転率は決めるため</div></div>
-<p class="calc">クギがどう見えても、千円17.5回転なら17.5回転。最後は数字で決める</p></section>
+<section><h2>実際の使い方：同じ台を「前回」と比べる</h2>
+<p class="big">隣の台とは比べない。同じ台の前回と比べる。</p>
+<div class="step"><i>1</i><div><b>台を打って回転率を測る（基準を作る）</b><br>4パチで2万円分、1パチで5千円分（5,000玉）打つと、ずれは千円あたり±1回転くらいまで縮まる</div></div>
+<div class="step"><i>2</i><div><b>台番号・ヘソの幅・回転率をメモする</b><br>例：11番台、この幅で千円18回転。ヘソの写真も残す</div></div>
+<div class="step"><i>3</i><div><b>次に行ったら、同じ台のヘソを見る</b><br>前回より広い → 前回より回りそう。狭い → 落ちていそう</div></div>
+<div class="step"><i>4</i><div><b>打って確かめる</b><br>ヘソ以外のクギも変わっていることがある。最後は回転率で決める</div></div>
+<p class="sub" style="font-weight:700;margin:12px 0 4px">隣の台と比べても当てにならない理由</p>
+<table><tr><th>台</th><th>ヘソ</th><th>回転率</th></tr>
+<tr><td>11番台</td><td>広い</td><td>18回転</td></tr>
+<tr><td>12番台</td><td>狭い</td><td>17回転</td></tr></table>
+<p>ワープやステージのクセは台ごとに違う。店が回転率をそろえようとすると、<b>もともとよく回る台ほどヘソを狭くする</b>ことになる。だから見た目の広さだけでは選べない。</p>
+<p class="calc">ヘソが狭いのに回る台は要メモ。ヘソが広がった日が狙い目</p>
+<p class="note">参考：エクセルジャパンの釘読み解説動画（YouTube）。例の数字は動画のもの。打つ量の目安は計算で追加。</p></section>
 
 <section><h2>知っておくこと</h2>
 <div class="warn"><div>クギは店が毎日調整することがある。<b>昨日良かった台が今日も良いとは限らない</b></div>
-<div>クギの写真を撮って送ってもらえれば、見比べのアドバイスができる（ただし写真だけで回転率は決められない）</div></div></section>
+<div>同じ台のヘソを毎回同じ角度で撮っておくと、前回との違いが分かりやすい（撮影禁止の店もあるので確認する）</div></div></section>
 </main>
 <script>
 (()=>{
